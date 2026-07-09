@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Automiq</title>
+  <style>
+    :root {
+      --bg: #f3f6f1;
+      --surface: #ffffff;
+      --soft: #edf3ef;
+      --ink: #17201b;
+      --muted: #667269;
+      --line: #d8e0da;
+      --green: #11784d;
+      --green-dark: #075a3a;
+      --mint: #ddf3e7;
+      --blue: #126a8f;
+      --amber: #f1b83f;
+      --red: #c94d45;
+      --shadow: 0 18px 48px rgba(19, 39, 28, 0.13);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(18, 106, 143, 0.08), transparent 38%),
+        linear-gradient(180deg, #fbfcfb, #eaf1ec);
+      color: var(--ink);
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { border: 0; cursor: pointer; }
+
+    .app {
+      width: min(440px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      min-height: 92px;
+      padding: 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, var(--green), #2a9c70);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      letter-spacing: 0;
+      flex: 0 0 auto;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    .brand h1 { margin: 0; font-size: 1.28rem; line-height: 1.05; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.84rem; line-height: 1.25; }
+
+    main { padding: 16px 16px 96px; }
+    .screen { display: none; }
+    .screen.active { display: block; animation: fade 180ms ease-out; }
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      display: block;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-btn, .secondary-action, .nav-btn, .task-action {
+      border-radius: 8px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      background: var(--soft);
+      color: var(--green-dark);
+      flex: 0 0 auto;
+    }
+
+    .hero {
+      min-height: 218px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      overflow: hidden;
+      position: relative;
+      background:
+        linear-gradient(90deg, transparent 0 16%, rgba(18, 106, 143, 0.14) 16% 26%, transparent 26% 100%),
+        linear-gradient(140deg, transparent 0 41%, rgba(17, 120, 77, 0.16) 41% 49%, transparent 49% 100%),
+        linear-gradient(0deg, transparent 0 50%, rgba(216, 224, 218, 0.9) 50% 54%, transparent 54% 100%),
+        #fbfdfb;
+    }
+
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(216, 224, 218, 0.88);
+    }
+    .hero::before { width: 260px; left: 112px; top: 58px; transform: rotate(-22deg); }
+    .hero::after { width: 225px; left: 32px; bottom: 46px; transform: rotate(18deg); }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 250px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.08;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.35;
+    }
+
+    .marker {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      right: 86px;
+      top: 78px;
+      border-radius: 50% 50% 50% 8px;
+      background: var(--red);
+      transform: rotate(-45deg);
+      box-shadow: 0 12px 24px rgba(201, 77, 69, 0.28);
+      z-index: 2;
+    }
+    .marker::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      min-height: 68px;
+    }
+    .stat strong { display: block; font-size: 1.08rem; }
+    .stat span { display: block; color: var(--muted); font-size: 0.72rem; line-height: 1.2; margin-top: 3px; }
+
+    .primary-action {
+      width: 100%;
+      min-height: 56px;
+      margin: 14px 0 12px;
+      border-radius: 8px;
+      background: var(--green);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font-weight: 800;
+      box-shadow: 0 14px 26px rgba(17, 120, 77, 0.24);
+    }
+
+    .section-title {
+      margin: 22px 2px 11px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .section-title h2 { margin: 0; font-size: 1rem; }
+    .section-title span { color: var(--muted); font-size: 0.8rem; }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .category, .status-card, .task-card, .form-card, .notice {
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .category {
+      min-height: 94px;
+      padding: 13px;
+      color: var(--ink);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .category .badge, .thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--mint);
+      color: var(--green-dark);
+    }
+    .category strong { font-size: 0.9rem; line-height: 1.12; }
+
+    .status-list, .task-list { display: grid; gap: 10px; }
+
+    .status-card {
+      padding: 13px;
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      gap: 11px;
+      align-items: center;
+    }
+    .status-card h3, .task-card h3 { margin: 0 0 4px; font-size: 0.92rem; line-height: 1.2; }
+    .status-card p, .task-card p { margin: 0; color: var(--muted); font-size: 0.78rem; line-height: 1.28; }
+
+    .pill {
+      border-radius: 999px;
+      padding: 6px 9px;
+      background: #fff4d8;
+      color: #77510a;
+      font-size: 0.7rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill.green { background: var(--mint); color: var(--green-dark); }
+    .pill.blue { background: #dcedf4; color: #0d5877; }
+    .pill.red { background: #f8dddd; color: #8d2f29; }
+
+    .task-card {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .task-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .meta {
+      min-height: 54px;
+      border-radius: 8px;
+      background: var(--soft);
+      padding: 8px;
+      display: grid;
+      align-content: center;
+      gap: 2px;
+    }
+    .meta span { color: var(--muted); font-size: 0.68rem; }
+    .meta strong { font-size: 0.78rem; line-height: 1.1; }
+
+    .task-action {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--ink);
+      color: white;
+      font-weight: 780;
+    }
+
+    .form-card {
+      padding: 15px;
+      display: grid;
+      gap: 14px;
+    }
+    .field { display: grid; gap: 7px; }
+    label { font-size: 0.82rem; font-weight: 780; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdfb;
+      color: var(--ink);
+      padding: 12px;
+      outline: none;
+    }
+    textarea { min-height: 104px; resize: vertical; }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(17, 120, 77, 0.14);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .segmented label {
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdfb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .segmented input { width: 1px; height: 1px; opacity: 0; position: absolute; }
+    .segmented label:has(input:checked) {
+      border-color: var(--green);
+      background: var(--mint);
+      color: var(--green-dark);
+    }
+
+    .photo-drop {
+      min-height: 118px;
+      border: 1px dashed #a9b8ad;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(17, 120, 77, 0.08), rgba(18, 106, 143, 0.07)), #fbfdfb;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      padding: 14px;
+    }
+    .photo-drop strong { display: block; color: var(--ink); margin-top: 7px; }
+
+    .notice {
+      padding: 12px;
+      background: #fffaf0;
+      color: #68470a;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+    .notice strong { display: block; margin-bottom: 4px; color: #503500; }
+
+    .submit-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .secondary-action {
+      min-height: 48px;
+      background: var(--soft);
+      color: var(--green-dark);
+      font-weight: 780;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .success {
+      min-height: calc(100vh - 205px);
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      text-align: center;
+      gap: 15px;
+      padding: 32px 14px;
+    }
+    .success-mark {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--mint);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+    }
+    .success h2 { margin: 0; font-size: 1.42rem; }
+    .success p { margin: 0; color: var(--muted); line-height: 1.45; max-width: 32ch; }
+
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 78px;
+      background: rgba(255, 255, 255, 0.97);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 12px 10px;
+      gap: 6px;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 4px;
+      min-width: 0;
+      font-size: 0.72rem;
+      font-weight: 750;
+    }
+    .nav-btn.active { background: var(--mint); color: var(--green-dark); }
+
+    .toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 90px;
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+      border-radius: 8px;
+      background: var(--ink);
+      color: white;
+      padding: 13px 14px;
+      font-weight: 760;
+      text-align: center;
+      transition: 180ms ease;
+      z-index: 10;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (min-width: 760px) {
+      body { padding: 28px 0; }
+      .app { min-height: 860px; border-radius: 16px; }
+      .bottom-nav { border-radius: 0 0 16px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">AQ</div>
+        <div>
+          <h1>Automiq</h1>
+          <p>Melden, beoordelen en samen oplossen</p>
+        </div>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Profiel" title="Profiel">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="screen active" id="home-screen" aria-label="Start">
+        <div class="hero">
+          <div class="hero-content">
+            <h2>Wat speelt er in jouw buurt?</h2>
+            <p>Automiq kijkt of een melding een veilige buurtklus is of naar een professional moet.</p>
+          </div>
+          <div class="marker"></div>
+          <div class="stats">
+            <div class="stat"><strong>18</strong><span>meldingen deze maand</span></div>
+            <div class="stat"><strong>7</strong><span>open buurtklussen</span></div>
+            <div class="stat"><strong>420</strong><span>punten verdiend</span></div>
+          </div>
+        </div>
+
+        <button class="primary-action" type="button" data-open="report-screen">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          Nieuwe melding maken
+        </button>
+
+        <div class="section-title">
+          <h2>Snel melden</h2>
+          <span>Veilige categorieen</span>
+        </div>
+
+        <div class="category-grid">
+          <button class="category" type="button" data-category="Schoonmaak">
+            <span class="badge"><svg class="icon" viewBox="0 0 24 24"><path d="m3 21 6-6"/><path d="m9 15 4-4"/><path d="m14 4 6 6"/><path d="m12 6 6 6"/></svg></span>
+            <strong>Brandgang of hal vies</strong>
+          </button>
+          <button class="category" type="button" data-category="Afval">
+            <span class="badge"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5"/><path d="M14 11v5"/></svg></span>
+            <strong>Zwerfafval</strong>
+          </button>
+          <button class="category" type="button" data-category="Groen">
+            <span class="badge"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="M8 13c-4 0-5-3-5-7 4 0 7 1 7 5"/><path d="M16 13c4 0 5-3 5-7-4 0-7 1-7 5"/></svg></span>
+            <strong>Onkruid of klein groen</strong>
+          </button>
+          <button class="category" type="button" data-category="Technisch">
+            <span class="badge"><svg class="icon" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18l3 3 6.1-6.1a4 4 0 0 0 5.6-5.6l-2.4 2.4-3-3 2.4-2.4Z"/></svg></span>
+            <strong>Technisch probleem</strong>
+          </button>
+        </div>
+
+        <div class="section-title">
+          <h2>Laatste beoordelingen</h2>
+          <span id="home-count">0 actief</span>
+        </div>
+        <div class="status-list" id="home-list"></div>
+      </section>
+
+      <section class="screen" id="report-screen" aria-label="Melding maken">
+        <div class="form-card">
+          <div class="field">
+            <label for="category">Categorie</label>
+            <select id="category">
+              <option>Schoonmaak</option>
+              <option>Afval</option>
+              <option>Groen</option>
+              <option>Fietsenstalling</option>
+              <option>Hulpvraag</option>
+              <option>Technisch</option>
+              <option>Openbare ruimte</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="owner">Locatie valt onder</label>
+            <select id="owner">
+              <option>Woningcorporatie of VvE</option>
+              <option>Gemeentegrond</option>
+              <option>Onbekend</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Kan dit veilig door bewoners?</label>
+            <div class="segmented">
+              <label><input type="radio" name="safe" value="yes" checked>Ja, lichte klus</label>
+              <label><input type="radio" name="safe" value="no">Nee, professional</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="description">Omschrijving</label>
+            <textarea id="description" placeholder="Beschrijf wat er moet gebeuren"></textarea>
+          </div>
+
+          <div class="field">
+            <label>Foto</label>
+            <div class="photo-drop" id="photo-drop">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+              <strong>Foto toevoegen</strong>
+              <span>Voor bewijs, beoordeling en controle achteraf</span>
+            </div>
+          </div>
+
+          <div class="notice">
+            <strong>Veiligheidsfilter</strong>
+            Elektriciteit, sloten, leidingen, ventilatie, verlichting en brandveiligheid gaan altijd naar een professionele uitvoerder.
+          </div>
+        </div>
+
+        <div class="submit-bar">
+          <button class="secondary-action" type="button" data-open="home-screen">Terug</button>
+          <button class="primary-action" type="button" id="submit-report" style="margin:0">Beoordelen</button>
+        </div>
+      </section>
+
+      <section class="screen" id="tasks-screen" aria-label="Buurtklussen">
+        <div class="section-title" style="margin-top:0">
+          <h2>Buurtklussen</h2>
+          <span id="task-count">0 beschikbaar</span>
+        </div>
+        <div class="task-list" id="task-list"></div>
+      </section>
+
+      <section class="screen" id="success-screen" aria-label="Melding beoordeeld">
+        <div class="success">
+          <div class="success-mark">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h2 id="success-title">Melding beoordeeld</h2>
+          <p id="success-copy">Automiq heeft bepaald wat de volgende stap is.</p>
+          <button class="primary-action" type="button" data-open="tasks-screen">Bekijk buurtklussen</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Hoofdnavigatie">
+      <button class="nav-btn active" type="button" data-open="home-screen">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
+        Start
+      </button>
+      <button class="nav-btn" type="button" data-open="report-screen">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        Meld
+      </button>
+      <button class="nav-btn" type="button" data-open="tasks-screen">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Klussen
+      </button>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const reports = [
+      { title: "Brandgang achter blok B vervuild", category: "Schoonmaak", place: "Kastanjehof", status: "Buurtklus", route: "Bewonersklus" },
+      { title: "Los hangende lamp in portiek", category: "Technisch", place: "Lindenplein", status: "Professional", route: "Corporatie" },
+      { title: "Zwerfafval naast fietsenstalling", category: "Afval", place: "Esdoornstraat", status: "Controle", route: "Bewonersklus" }
+    ];
+
+    const tasks = [
+      { title: "Klein stuk zwerfafval opruimen", place: "Esdoornstraat 12", time: "20 min", level: "Laag", reward: "25 punten", materials: "Grijper, zak", check: "Foto door beheerder" },
+      { title: "Brandgang bezemschoon maken", place: "Kastanjehof blok B", time: "75 min", level: "Middel", reward: "€18 of 90 punten", materials: "Bezem, handschoenen", check: "Coordinator loopt na" },
+      { title: "Fietsenstalling labelronde", place: "Binnenhof Noord", time: "45 min", level: "Laag", reward: "50 punten", materials: "Labels, marker", check: "Aangewezen bewoner" }
+    ];
+
+    const screens = [...document.querySelectorAll(".screen")];
+    const navButtons = [...document.querySelectorAll(".nav-btn")];
+    const categorySelect = document.querySelector("#category");
+    const ownerSelect = document.querySelector("#owner");
+    const description = document.querySelector("#description");
+    const toast = document.querySelector("#toast");
+
+    function iconFor(category) {
+      if (category === "Technisch") return '<path d="M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18l3 3 6.1-6.1a4 4 0 0 0 5.6-5.6l-2.4 2.4-3-3 2.4-2.4Z"/>';
+      if (category === "Afval") return '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>';
+      if (category === "Groen") return '<path d="M12 21V9"/><path d="M8 13c-4 0-5-3-5-7 4 0 7 1 7 5"/><path d="M16 13c4 0 5-3 5-7-4 0-7 1-7 5"/>';
+      return '<path d="m3 21 6-6"/><path d="m9 15 4-4"/><path d="m14 4 6 6"/><path d="m12 6 6 6"/>';
+    }
+
+    function statusClass(status) {
+      if (status === "Buurtklus") return "green";
+      if (status === "Professional") return "red";
+      return "blue";
+    }
+
+    function renderReports() {
+      const html = reports.map(report => `
+        <article class="status-card">
+          <div class="thumb"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${iconFor(report.category)}</svg></div>
+          <div>
+            <h3>${report.title}</h3>
+            <p>${report.place} · ${report.route}</p>
+          </div>
+          <span class="pill ${statusClass(report.status)}">${report.status}</span>
+        </article>
+      `).join("");
+      document.querySelector("#home-list").innerHTML = html;
+      document.querySelector("#home-count").textContent = `${reports.length} actief`;
+    }
+
+    function renderTasks() {
+      document.querySelector("#task-list").innerHTML = tasks.map(task => `
+        <article class="task-card">
+          <div>
+            <h3>${task.title}</h3>
+            <p>${task.place} · Nodig: ${task.materials}</p>
+          </div>
+          <div class="task-meta">
+            <div class="meta"><span>Tijd</span><strong>${task.time}</strong></div>
+            <div class="meta"><span>Niveau</span><strong>${task.level}</strong></div>
+            <div class="meta"><span>Beloning</span><strong>${task.reward}</strong></div>
+          </div>
+          <p>Controle: ${task.check}</p>
+          <button class="task-action" type="button" data-claim="${task.title}">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Aanmelden
+          </button>
+        </article>
+      `).join("");
+      document.querySelector("#task-count").textContent = `${tasks.length} beschikbaar`;
+      document.querySelectorAll("[data-claim]").forEach(button => {
+        button.addEventListener("click", () => showToast("Je bent aangemeld. De taak staat nu op jouw naam."));
+      });
+    }
+
+    function openScreen(id) {
+      screens.forEach(screen => screen.classList.toggle("active", screen.id === id));
+      navButtons.forEach(button => button.classList.toggle("active", button.dataset.open === id));
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function isProfessionalRoute(category, owner, safe) {
+      return safe === "no" || category === "Technisch" || category === "Openbare ruimte" && owner !== "Woningcorporatie of VvE";
+    }
+
+    document.querySelectorAll("[data-open]").forEach(button => {
+      button.addEventListener("click", () => openScreen(button.dataset.open));
+    });
+
+    document.querySelectorAll("[data-category]").forEach(button => {
+      button.addEventListener("click", () => {
+        categorySelect.value = button.dataset.category;
+        openScreen("report-screen");
+      });
+    });
+
+    document.querySelector("#photo-drop").addEventListener("click", () => showToast("Foto toegevoegd aan melding"));
+
+    document.querySelector("#submit-report").addEventListener("click", () => {
+      const category = categorySelect.value;
+      const owner = ownerSelect.value;
+      const safe = document.querySelector("input[name='safe']:checked").value;
+      const text = description.value.trim();
+      const professional = isProfessionalRoute(category, owner, safe);
+      const title = text || `${category} gemeld`;
+
+      reports.unshift({
+        title,
+        category,
+        place: owner === "Gemeentegrond" ? "Gemeentegrond" : "Wooncomplex",
+        status: professional ? "Professional" : "Buurtklus",
+        route: professional ? (owner === "Gemeentegrond" ? "Gemeente" : "Corporatie") : "Bewonersklus"
+      });
+
+      if (!professional) {
+        tasks.unshift({
+          title,
+          place: "Wooncomplex",
+          time: category === "Schoonmaak" ? "60 min" : "30 min",
+          level: category === "Schoonmaak" ? "Middel" : "Laag",
+          reward: category === "Schoonmaak" ? "€15 of 75 punten" : "35 punten",
+          materials: "Handschoenen, basisset",
+          check: "Foto en coordinator"
+        });
+      }
+
+      document.querySelector("#success-title").textContent = professional ? "Doorgezet naar professional" : "Aangeboden als buurtklus";
+      document.querySelector("#success-copy").textContent = professional
+        ? "Deze melding is niet geschikt als bewonersklus en gaat naar de verantwoordelijke organisatie."
+        : "Deze taak is licht en overzichtelijk genoeg om vrijwillig door bewoners te worden uitgevoerd.";
+
+      description.value = "";
+      renderReports();
+      renderTasks();
+      openScreen("success-screen");
+    });
+
+    renderReports();
+    renderTasks();
+  </script>
+</body>
+</html>
